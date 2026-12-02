@@ -1,0 +1,47 @@
+# Render Blueprint（Infrastructure as Code）。
+# 字段名与取值依据 Render 官方文档，切勿凭记忆改动：
+#   https://render.com/docs/blueprint-spec          （Blueprint YAML Reference / 示例文件）
+#   https://render.com/schema/render.yaml.json     （官方 JSON Schema）
+#   https://render.com/docs/infrastructure-as-code（Blueprint 使用方式）
+# 依据要点：services 为顶层列表；web 服务 type: web、runtime: python（runtime
+# 枚举含 python）、plan: free（serverPlan 枚举含 free）；buildCommand /
+# startCommand / healthCheckPath 均为合法 service 字段；envVars 条目支持 key /
+# value / generateValue / sync（官方说明：generateValue 生成 base64 编码的
+# 256 位随机值；sync: false 用于在 Dashboard 创建时提示填入密钥）。
+#
+# 注意：Blueprint 默认读取「仓库根目录」的 render.yaml。请让本目录就是 GitHub
+# 仓库根目录；若把它放在仓库子目录，请在 Render 里手动指定 Blueprint 路径，
+# 并把服务的 Root Directory 设成该子目录（见 README 第 2 步）。
+
+services:
+  - type: web
+    name: autoscroll-license
+    runtime: python
+    plan: free
+    # Render 会注入 PORT，gunicorn 必须绑定 0.0.0.0:$PORT。
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
+    healthCheckPath: /api/health
+    envVars:
+      # 平台自动生成的强随机密钥（base64 编码 256 位），不要手写、不要提交到仓库。
+      - key: SECRET_KEY
+        generateValue: true
+
+      # 必须用户自设强随机值：此处刻意「留空」，用官方 sync: false 让 Render
+      # Dashboard 在创建 Blueprint 时提示你填入，而不是把值写进 YAML。
+      # 生成命令：python -c "import secrets; print(secrets.token_urlsafe(48))"
+      # 留空时 /api/admin/* 全部拒绝（require_admin 要求非空），属安全默认。
+      # 禁止把真实值提交到公开仓库；也不要用演示值。
+      - key: ADMIN_TOKEN
+        sync: false
+
+      # 留空 -> 回退到运行目录下 data/autoscroll.db。免费层无持久磁盘，
+      # 重启 / 重新部署数据即丢，仅可用于链路验证，详见 README「诚实边界」。
+      - key: DATABASE
+        value: ""
+
+      - key: ORDER_EXPIRE_SECONDS
+        value: 900
+
+      - key: LOG_LEVEL
+        value: INFO

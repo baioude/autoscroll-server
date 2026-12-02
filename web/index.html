@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="自动滑动助手 APK 下载页：手机浏览器打开网址即可下载安装，含安装引导、授权档位与免责声明。">
+<title>自动滑动助手 · 下载安装</title>
+<!--
+  二维码说明（管理员必读）：
+  1. 本页二维码由页面底部内联的纯 JS 编码器生成，内容 = 当前页面 URL，
+     零外部依赖、不引用任何 CDN / 字体 / 框架 / 图片，也不会请求可能被墙的境外静态资源。
+  2. 如需替换成预生成的二维码图片：用任意离线工具把「部署后的完整网址」生成 qr.png，
+     放到与 index.html 相同的 web/ 目录，然后把 <div id="qrBox"> 里的 SVG 容器换成：
+         <img src="./qr.png" alt="下载页二维码" width="220" height="220">
+     并同步更新 autoscroll-android/docs/DISTRIBUTION.md 的「二维码」小节。
+  3. 若内联编码器在任何环境抛错或网址过长，页面会自动降级为「醒目展示网址文本 + 复制网址」，
+     不会显示一张扫不出来的假二维码。
+  4. 二维码永远是白底黑块（不跟随深色模式变色），否则扫码识别率会下降。
+-->
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --text: #1c2024;
+    --dim: #5b6470;
+    --border: #e2e6eb;
+    --accent: #1a73e8;
+    --on-accent: #ffffff;
+    --ok: #0f7b3f;
+    --ok-bg: #e8f6ee;
+    --warn-bg: #fff4e5;
+    --warn-border: #f0b86a;
+    --warn-text: #8a4b00;
+    --code-bg: #eef1f5;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .04);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151a;
+      --surface: #1b2027;
+      --surface-2: #232a33;
+      --text: #eef1f5;
+      --dim: #a4aebb;
+      --border: #303945;
+      --accent: #5b9dff;
+      --on-accent: #0b1220;
+      --ok: #6fd39a;
+      --ok-bg: #16332419;
+      --warn-bg: #3a2a14;
+      --warn-border: #7a5a25;
+      --warn-text: #ffd79a;
+      --code-bg: #161c24;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 56px; }
+  .hero { padding: 12px 2px 18px; }
+  .hero h1 { margin: 0 0 6px; font-size: 1.7rem; letter-spacing: .02em; }
+  .hero .sub { color: var(--dim); margin: 0 0 12px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--dim); font-size: .82rem; white-space: nowrap;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 18px; margin: 14px 0;
+  }
+  .card > h2 { margin: 0 0 12px; font-size: 1.08rem; }
+  .card > p { margin: 0 0 12px; }
+  .muted { color: var(--dim); font-size: .88rem; }
+  .banner-warn {
+    background: var(--warn-bg); border: 1px solid var(--warn-border);
+    color: var(--warn-text); border-radius: var(--radius);
+    padding: 12px 14px; margin: 0 0 14px; font-weight: 600; text-align: center;
+  }
+  .banner-ok {
+    background: var(--ok-bg); border: 1px solid var(--border);
+    color: var(--ok); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px;
+    font-size: .9rem;
+  }
+  .status {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; border-radius: 10px; background: var(--surface-2);
+    border: 1px solid var(--border); margin-bottom: 14px; font-weight: 600;
+  }
+  .status .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; background: var(--dim); }
+  .status.ready .dot { background: var(--ok); }
+  .status.ready { color: var(--ok); }
+  .status.missing { color: var(--warn-text); }
+  .status.missing .dot { background: var(--warn-border); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 11px 16px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-size: .95rem; font-weight: 600;
+    text-decoration: none; cursor: pointer; font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary {
+    width: 100%; padding: 15px 18px; font-size: 1.08rem;
+    background: var(--accent); color: var(--on-accent); border-color: transparent;
+  }
+  .btn.disabled, .btn[aria-disabled="true"] {
+    opacity: .5; cursor: not-allowed; pointer-events: none;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .btn-row .btn { flex: 1 1 160px; }
+  .meta-grid {
+    display: grid; grid-template-columns: 1fr; gap: 8px;
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .meta-grid .row { display: flex; gap: 10px; align-items: flex-start; font-size: .9rem; }
+  .meta-grid .k { color: var(--dim); flex: 0 0 84px; }
+  .meta-grid .v { flex: 1 1 auto; word-break: break-all; }
+  code, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    font-size: .88em; background: var(--code-bg); padding: 2px 6px; border-radius: 5px;
+    word-break: break-all;
+  }
+  .reason-list { margin: 12px 0 0; padding-left: 20px; color: var(--dim); font-size: .88rem; }
+  .reason-list li { margin: 3px 0; }
+  .admin-note {
+    margin-top: 14px; padding: 10px 12px; border-radius: 10px;
+    background: var(--warn-bg); border: 1px dashed var(--warn-border);
+    color: var(--warn-text); font-size: .86rem;
+  }
+  .qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #qrBox {
+    width: 220px; height: 220px; padding: 8px; background: #ffffff;
+    border-radius: 10px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #qrBox svg { width: 100%; height: 100%; display: block; }
+  .page-url {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    text-align: center; word-break: break-all; font-size: .92rem;
+  }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  ol.steps li {
+    position: relative; padding: 0 0 16px 44px; margin: 0;
+    counter-increment: step;
+  }
+  ol.steps li:last-child { padding-bottom: 0; }
+  ol.steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 1px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: var(--on-accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 700;
+  }
+  ol.steps b { display: block; margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--dim); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .price { color: var(--accent); font-weight: 700; }
+  ul.plain { margin: 0; padding-left: 20px; }
+  ul.plain li { margin: 6px 0; }
+  footer { margin-top: 22px; padding: 16px 2px 0; border-top: 1px solid var(--border); }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; font-size: .9rem; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(12px);
+    background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px;
+    font-size: .88rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    z-index: 10; max-width: 88vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 640px) {
+    body { font-size: 16px; }
+    .hero h1 { font-size: 2rem; }
+    .card { padding: 22px; }
+    .meta-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>自动滑动助手</h1>
+    <p class="sub">短剧广告三态自动翻集 / 短视频自动切换 · 安卓端</p>
+    <div class="hero-meta">
+      <span class="pill">版本 <span id="heroVersion">1.3.0</span></span>
+      <span class="pill">更新 <span id="heroUpdated">2026-12-02</span></span>
+      <span class="pill">Android 7.0+</span>
+    </div>
+  </header>
+
+  <div class="banner-warn">仅支持 Android 7.0 及以上系统，iOS 不支持</div>
+
+  <section class="card" aria-labelledby="dlTitle">
+    <h2 id="dlTitle">下载安装包</h2>
+    <div class="status" id="statusBox" role="status" aria-live="polite">
+      <span class="dot"></span><span id="statusText">正在检测下载地址…</span>
+    </div>
+
+    <a id="downloadBtn" class="btn primary disabled" role="button" aria-disabled="true"
+       download>下载 APK</a>
+
+    <div class="btn-row">
+      <button id="copyApkBtn" class="btn disabled" type="button" aria-disabled="true">复制下载网址</button>
+    </div>
+
+    <div class="meta-grid">
+      <div class="row"><span class="k">版本号</span><span class="v" id="metaVersion">1.3.0</span></div>
+      <div class="row"><span class="k">更新时间</span><span class="v" id="metaUpdated">2026-12-02</span></div>
+      <div class="row"><span class="k">文件大小</span><span class="v" id="metaSize">暂未提供</span></div>
+      <div class="row"><span class="k">SHA-256</span><span class="v" id="metaSha">暂未提供</span></div>
+      <div class="row"><span class="k">地址来源</span><span class="v" id="metaSource">检测中…</span></div>
+    </div>
+
+    <div id="notReadyBox" hidden>
+      <p class="muted" id="notReadyText"></p>
+      <ul class="reason-list" id="reasonList"></ul>
+    </div>
+    <div class="admin-note" id="adminNote" hidden>
+      管理员提示：<code>CONFIG.repo</code> 仍是占位符 <code>YOUR_GITHUB_USER</code>，页脚文档链接与
+      GitHub 自动解析暂不可用。请按 <code>docs/DISTRIBUTION.md</code> 的「占位符替换清单」改成真实仓库。
+    </div>
+    <noscript>
+      <div class="admin-note">当前浏览器禁用了 JavaScript，无法自动检测下载地址。管理员请按
+        <code>docs/DISTRIBUTION.md</code> 配置 <code>version.json</code> 或 <code>CONFIG.apkUrl</code>。</div>
+    </noscript>
+  </section>
+
+  <section class="card" aria-labelledby="qrTitle">
+    <h2 id="qrTitle">手机扫码打开本页</h2>
+    <div class="qr-wrap">
+      <div id="qrBox" aria-label="下载页二维码"></div>
+      <div class="page-url mono" id="pageUrlText">正在读取当前网址…</div>
+      <button id="copyPageBtn" class="btn" type="button">复制网址</button>
+      <p class="muted" id="qrNote" style="margin:0;text-align:center;">
+        二维码内容为本页网址，白底黑块不随深浅色变化，便于扫码识别。
+      </p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="installTitle">
+    <h2 id="installTitle">安装引导（4~5 步）</h2>
+    <ol class="steps">
+      <li><b>允许「安装未知来源应用」</b>下载完成后系统会提示，按引导为当前浏览器开启该权限（不同品牌入口名称略有差异）。</li>
+      <li><b>安装 APK</b>点击下载完成的文件，按系统提示完成安装；若提示「应用未安装」，先卸载旧包再装（见常见问题）。</li>
+      <li><b>开启无障碍服务</b>打开 App，点「打开无障碍设置」，在系统设置里找到「自动滑动助手」并打开开关。</li>
+      <li><b>开启悬浮窗权限</b>在 App 里点「开启悬浮窗权限」并允许；Android 13+ 首次启动还需允许通知权限。</li>
+      <li><b>填写服务器地址并连接 / 激活</b>在 App 主界面「服务器设置」填写
+        <code id="apiAddr">https://你的域名/api</code>，点击「保存服务器设置并连接」；
+        再用激活码兑换或购买套餐激活。授权服务状态：<span id="apiHealth">检测中…</span>。</li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="planTitle">
+    <h2 id="planTitle">收费档位（与服务端 /api/plans 一致）</h2>
+    <table>
+      <thead><tr><th>档位</th><th>时长</th><th>价格</th></tr></thead>
+      <tbody>
+        <tr><td>周卡 W</td><td>7 天</td><td class="price">0.5 元</td></tr>
+        <tr><td>月卡 M</td><td>30 天</td><td class="price">1.5 元</td></tr>
+        <tr><td>年卡 Y</td><td>365 天</td><td class="price">10 元</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="margin:12px 0 0;">
+      授权与到期判定以服务端为准；离线宽限期只是短期体验优化。价格与服务端
+      <code>config.py</code> 的 <code>PLANS</code> 保持一致：50 / 150 / 1000 分。
+    </p>
+  </section>
+
+  <section class="card" aria-labelledby="disclaimerTitle">
+    <h2 id="disclaimerTitle">免责声明</h2>
+    <ul class="plain">
+      <li>使用本工具产生的任何后果由用户自行承担。</li>
+      <li>使用前请阅读并遵守目标平台的《用户协议》，不得用于刷量、作弊、批量观看或其他违反平台规则的行为。</li>
+      <li>本工具仅供个人学习与技术验证使用，作者不对第三方 App 的功能变化负责；目标 App 更新后可能需要重新调整包名或关键词。</li>
+      <li>授权与支付依赖自建服务端，请自行保障服务端证书、密钥与订单回调安全。</li>
+    </ul>
+  </section>
+
+  <footer>
+    <div class="muted">相关文档（链接由 <code>CONFIG.repo</code> 自动拼出）：</div>
+    <div class="links">
+      <a id="linkDist" href="#" target="_blank" rel="noopener noreferrer">docs/DISTRIBUTION.md · 分发上线手册</a>
+      <a id="linkBuild" href="#" target="_blank" rel="noopener noreferrer">docs/BUILD_GUIDE.md · 打包指南</a>
+      <a id="linkDrama" href="#" target="_blank" rel="noopener noreferrer">docs/DRAMA_MODE.md · 短剧广告模式</a>
+    </div>
+    <div class="muted" style="margin-top:12px;">
+      本页为单文件静态页面，零外部依赖；无网络或无后端时仍完整渲染，仅下载状态显示为未就绪。
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* QR-LIB-START */
+/**
+ * 轻量 QR Code 编码器（ISO/IEC 18004 Model 2）。
+ * 仅支持：字节模式（UTF-8）、纠错等级 L、版本 1~9（足够容纳下载页网址）。
+ * 纯 JS、零依赖、不触碰 DOM；返回 { size, modules, version, mask }。
+ * modules[y][x] === true 表示深色模块；渲染时需自行补 4 模块静区。
+ */
+var QRCodeLite = (function () {
+  "use strict";
+
+  // 纠错等级 L 的参数表，索引即版本号（0 位未使用）
+  var ECC_PER_BLOCK = [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30];
+  var NUM_BLOCKS = [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2];
+  var MIN_VERSION = 1;
+  var MAX_VERSION = 9;
+  var FORMAT_BITS_L = 1; // 纠错等级 L 对应 format bits = 01
+
+  function bit(val, i) { return ((val >>> i) & 1) !== 0; }
+
+  function numRawDataModules(ver) {
+    var result = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) {
+      var numAlign = Math.floor(ver / 7) + 2;
+      result -= (25 * numAlign - 10) * numAlign - 55;
+      if (ver >= 7) result -= 36;
+    }
+    return result;
+  }
+
+  function numDataCodewords(ver) {
+    return Math.floor(numRawDataModules(ver) / 8) - ECC_PER_BLOCK[ver] * NUM_BLOCKS[ver];
+  }
+
+  function alignmentPositions(ver) {
+    if (ver === 1) return [];
+    var numAlign = Math.floor(ver / 7) + 2;
+    var size = ver * 4 + 17;
+    var step = 2 * Math.ceil((size - 13) / (2 * (numAlign - 1)));
+    var result = [6];
+    for (var pos = size - 7; result.length < numAlign; pos -= step) {
+      result.splice(1, 0, pos);
+    }
+    return result;
+  }
+
+  function toUtf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) {
+        out.push(c);
+      } else if (c < 0x800) {
+        out.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F));
+      } else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < str.length) {
+        var c2 = str.charCodeAt(i + 1);
+        var cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+        i++;
+        out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F),
+                 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+      } else {
+        out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
+      }
+    }
+    return out;
+  }
+
+  function chooseVersion(bytesLength) {
+    for (var ver = MIN_VERSION; ver <= MAX_VERSION; ver++) {
+      // 版本 1~9 的字节模式字符计数占 8 bit
+      if (4 + 8 + bytesLength * 8 <= numDataCodewords(ver) * 8) return ver;
+    }
+    return 0;
+  }
+
+  function makeDataCodewords(bytes, ver) {
+    var capacityBits = numDataCodewords(ver) * 8;
+    var bits = [];
+    function append(val, len) {
+      for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+    }
+    append(0x4, 4);                       // 字节模式
+    append(bytes.length, 8);               // 字符计数（版本 1~9）
+    for (var i = 0; i < bytes.length; i++) append(bytes[i], 8);
+    append(0, Math.min(4, capacityBits - bits.length));  // 终止符
+    append(0, (8 - (bits.length % 8)) % 8);               // 补齐到字节
+    var pad = 0xEC;
+    while (bits.length < capacityBits) {                  // 填充字节 EC / 11 交替
+      append(pad, 8);
+      pad ^= 0xEC ^ 0x11;
+    }
+    var result = [];
+    for (var j = 0; j < bits.length; j += 8) {
+      var b = 0;
+      for (var k = 0; k < 8; k++) b = (b << 1) | bits[j + k];
+      result.push(b);
+    }
+    return result;
+  }
+
+  function rsMultiply(x, y) {
+    var z = 0;
+    for (var i = 7; i >= 0; i--) {
+      z = (z << 1) ^ ((z >>> 7) * 0x11D);
+      z ^= ((y >>> i) & 1) * x;
+    }
+    return z & 0xFF;
+  }
+
+  function rsDivisor(degree) {
+    var result = [];
+    for (var i = 0; i < degree - 1; i++) result.push(0);
+    result.push(1); // 初始单项式 x^0
+    var root = 1;
+    for (var j = 0; j < degree; j++) {
+      for (var i2 = 0; i2 < result.length; i2++) {
+        result[i2] = rsMultiply(result[i2], root);
+        if (i2 + 1 < result.length) result[i2] ^= result[i2 + 1];
+      }
+      root = rsMultiply(root, 0x02);
+    }
+    return result;
+  }
+
+  function rsRemainder(data, divisor) {
+    var result = divisor.map(function () { return 0; });
+    for (var i = 0; i < data.length; i++) {
+      var factor = data[i] ^ result.shift();
+      result.push(0);
+      for (var j = 0; j < result.length; j++) {
+        result[j] ^= rsMultiply(divisor[j], factor);
+      }
+    }
+    return result;
+  }
+
+  function addEccAndInterleave(data, ver) {
+    var numBlocks = NUM_BLOCKS[ver];
+    var eccLen = ECC_PER_BLOCK[ver];
+    var rawCodewords = Math.floor(numRawDataModules(ver) / 8);
+    var numShortBlocks = numBlocks - (rawCodewords % numBlocks);
+    var shortBlockLen = Math.floor(rawCodewords / numBlocks);
+    var divisor = rsDivisor(eccLen);
+    var blocks = [];
+    var k = 0;
+    for (var i = 0; i < numBlocks; i++) {
+      var datLen = shortBlockLen - eccLen + (i >= numShortBlocks ? 1 : 0);
+      var dat = data.slice(k, k + datLen);
+      k += datLen;
+      var ecc = rsRemainder(dat, divisor);
+      if (i < numShortBlocks) dat.push(0); // 短块补位，交织时跳过
+      blocks.push(dat.concat(ecc));
+    }
+    var result = [];
+    for (var col = 0; col < blocks[0].length; col++) {
+      for (var b = 0; b < blocks.length; b++) {
+        if (col !== shortBlockLen - eccLen || b >= numShortBlocks) {
+          result.push(blocks[b][col]);
+        }
+      }
+    }
+    return result;
+  }
+
+  function createCanvas(ver) {
+    var size = ver * 4 + 17;
+    var modules = [], isFunction = [];
+    for (var y = 0; y < size; y++) {
+      modules.push(new Array(size).fill(false));
+      isFunction.push(new Array(size).fill(false));
+    }
+    function setFn(x, y0, dark) {
+      if (x < 0 || x >= size || y0 < 0 || y0 >= size) return;
+      modules[y0][x] = dark;
+      isFunction[y0][x] = true;
+    }
+    function finder(cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) {
+        for (var dx = -4; dx <= 4; dx++) {
+          var dist = Math.max(Math.abs(dx), Math.abs(dy));
+          setFn(cx + dx, cy + dy, dist !== 2 && dist !== 4);
+        }
+      }
+    }
+    // 定时图形（会被三个定位图形覆盖一部分）
+    for (var i = 0; i < size; i++) {
+      setFn(6, i, i % 2 === 0);
+      setFn(i, 6, i % 2 === 0);
+    }
+    finder(3, 3);
+    finder(size - 4, 3);
+    finder(3, size - 4);
+    // 校正图形（跳过三个定位角）
+    var pos = alignmentPositions(ver);
+    for (var a = 0; a < pos.length; a++) {
+      for (var b = 0; b < pos.length; b++) {
+        if ((a === 0 && b === 0) ||
+            (a === 0 && b === pos.length - 1) ||
+            (a === pos.length - 1 && b === 0)) continue;
+        for (var dy2 = -2; dy2 <= 2; dy2++) {
+          for (var dx2 = -2; dx2 <= 2; dx2++) {
+            setFn(pos[a] + dx2, pos[b] + dy2,
+                  Math.max(Math.abs(dx2), Math.abs(dy2)) !== 1);
+          }
+        }
+      }
+    }
+    // 版本信息（版本 >= 7）
+    if (ver >= 7) {
+      var rem = ver;
+      for (var q = 0; q < 12; q++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      var vbits = (ver << 12) | rem;
+      for (var t = 0; t < 18; t++) {
+        var color = bit(vbits, t);
+        var xx = size - 11 + (t % 3);
+        var yy = Math.floor(t / 3);
+        setFn(xx, yy, color);
+        setFn(yy, xx, color);
+      }
+    }
+    return { size: size, modules: modules, isFunction: isFunction };
+  }
+
+  function drawFormat(canvas, mask) {
+    var size = canvas.size;
+    var data = (FORMAT_BITS_L << 3) | mask;
+    var rem = data;
+    for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    var bits = ((data << 10) | rem) ^ 0x5412;
+    function set(x, y0, dark) {
+      canvas.modules[y0][x] = dark;
+      canvas.isFunction[y0][x] = true;
+    }
+    for (var j = 0; j <= 5; j++) set(8, j, bit(bits, j));
+    set(8, 7, bit(bits, 6));
+    set(8, 8, bit(bits, 7));
+    set(7, 8, bit(bits, 8));
+    for (var j2 = 9; j2 < 15; j2++) set(14 - j2, 8, bit(bits, j2));
+    for (var j3 = 0; j3 < 8; j3++) set(size - 1 - j3, 8, bit(bits, j3));
+    for (var j4 = 8; j4 < 15; j4++) set(8, size - 15 + j4, bit(bits, j4));
+    set(8, size - 8, true);
+  }
+
+  function drawCodewords(canvas, data) {
+    var size = canvas.size;
+    var idx = 0;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) {
+        for (var j = 0; j < 2; j++) {
+          var x = right - j;
+          var upward = ((right + 1) & 2) === 0;
+          var y = upward ? size - 1 - vert : vert;
+          if (!canvas.isFunction[y][x] && idx < data.length * 8) {
+            canvas.modules[y][x] = bit(data[idx >>> 3], 7 - (idx & 7));
+            idx++;
+          }
+        }
+      }
+    }
+    return idx === data.length * 8;
+  }
+
+  function applyMask(canvas, mask) {
+    var size = canvas.size;
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        var invert = false;
+        switch (mask) {
+          case 0: invert = (x + y) % 2 === 0; break;
+          case 1: invert = y % 2 === 0; break;
+          case 2: invert = x % 3 === 0; break;
+          case 3: invert = (x + y) % 3 === 0; break;
+          case 4: invert = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+          case 5: invert = (x * y % 2 + x * y % 3) === 0; break;
+          case 6: invert = (x * y % 2 + x * y % 3) % 2 === 0; break;
+          case 7: invert = ((x + y) % 2 + x * y % 3) % 2 === 0; break;
+          default: invert = false; break;
+        }
+        if (!canvas.isFunction[y][x] && invert) {
+          canvas.modules[y][x] = !canvas.modules[y][x];
+        }
+      }
+    }
+  }
+
+  function penalty(modules) {
+    var size = modules.length, score = 0, x, y, run;
+    // N1：行/列连续同色 >= 5
+    for (y = 0; y < size; y++) {
+      run = 1;
+      for (x = 1; x < size; x++) {
+        if (modules[y][x] === modules[y][x - 1]) run++;
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+    for (x = 0; x < size; x++) {
+      run = 1;
+      for (y = 1; y < size; y++) {
+        if (modules[y][x] === modules[y - 1][x]) run++;
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+    // N2：2x2 同色块
+    for (y = 0; y < size - 1; y++) {
+      for (x = 0; x < size - 1; x++) {
+        var c = modules[y][x];
+        if (c === modules[y][x + 1] && c === modules[y + 1][x] &&
+            c === modules[y + 1][x + 1]) score += 3;
+      }
+    }
+    // N4：黑白比例偏离 50%，每 5% 加 10
+    var dark = 0;
+    for (y = 0; y < size; y++) {
+      for (x = 0; x < size; x++) if (modules[y][x]) dark++;
+    }
+    score += Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+    return score;
+  }
+
+  function cloneCanvas(canvas) {
+    var modules = [], isFunction = [];
+    for (var y = 0; y < canvas.size; y++) {
+      modules.push(canvas.modules[y].slice());
+      isFunction.push(canvas.isFunction[y].slice());
+    }
+    return { size: canvas.size, modules: modules, isFunction: isFunction };
+  }
+
+  function encode(text, forcedMask) {
+    var bytes = toUtf8Bytes(String(text));
+    var ver = chooseVersion(bytes.length);
+    if (!ver) return null; // 超出版本 1~9 容量，调用方降级为文字网址
+    var data = makeDataCodewords(bytes, ver);
+    var all = addEccAndInterleave(data, ver);
+    var base = createCanvas(ver);
+    drawFormat(base, 0); // 先占位，确保格式信息模块被标记为功能图形
+    var best = null, bestScore = Infinity;
+    var masks = (typeof forcedMask === "number" && forcedMask >= 0 && forcedMask <= 7)
+      ? [forcedMask] : [0, 1, 2, 3, 4, 5, 6, 7];
+    for (var m = 0; m < masks.length; m++) {
+      var canvas = cloneCanvas(base);
+      if (!drawCodewords(canvas, all)) return null;
+      applyMask(canvas, masks[m]);
+      drawFormat(canvas, masks[m]);
+      var s = penalty(canvas.modules);
+      if (best === null || s < bestScore) {
+        bestScore = s;
+        best = { size: canvas.size, modules: canvas.modules, version: ver, mask: masks[m] };
+      }
+    }
+    return best;
+  }
+
+  return { encode: encode };
+})();
+/* QR-LIB-END */
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===================================================================
+   * 唯一需要修改的配置：全部集中在这里，占位值已刻意写得很显眼。
+   * 详细替换说明见 autoscroll-android/docs/DISTRIBUTION.md 第 5 节。
+   * =================================================================== */
+  const CONFIG = {
+    repo: "baioude/autoscroll-android",       // 已配置：GitHub 用户名/安卓源码仓库名
+    apkUrl: "https://github.com/baioude/autoscroll-android/releases/latest/download/app-debug.apk", // 已发布 Release 的免登录直链；api.github.com 超时时的兜底
+    version: "1.3.0",
+    updatedAt: "2026-12-02",
+    sha256: "d177c5942478b5f113355a8d09a424a382a0c448606888fab7b9f509cae5a039", // 与 Release 的 SHA256SUMS.txt 一致
+    sizeText: "860 KB",                                 // 880799 字节
+    apiBase: "/api"                              // 授权服务根地址，与 /api/* 契约一致
+  };
+
+  const PLACEHOLDER_REPO_TOKEN = "YOUR_GITHUB_USER";
+  const DOCS_HINT = "管理员请按 docs/DISTRIBUTION.md 上传 APK";
+  const reasons = [];
+  let apkUrl = "";
+
+  const $ = function (id) { return document.getElementById(id); };
+  const el = {
+    statusBox: $("statusBox"), statusText: $("statusText"),
+    downloadBtn: $("downloadBtn"), copyApkBtn: $("copyApkBtn"),
+    metaVersion: $("metaVersion"), metaUpdated: $("metaUpdated"),
+    metaSize: $("metaSize"), metaSha: $("metaSha"), metaSource: $("metaSource"),
+    heroVersion: $("heroVersion"), heroUpdated: $("heroUpdated"),
+    notReadyBox: $("notReadyBox"), notReadyText: $("notReadyText"),
+    reasonList: $("reasonList"), adminNote: $("adminNote"),
+    qrBox: $("qrBox"), qrNote: $("qrNote"), pageUrlText: $("pageUrlText"),
+    copyPageBtn: $("copyPageBtn"), apiAddr: $("apiAddr"), apiHealth: $("apiHealth"),
+    linkDist: $("linkDist"), linkBuild: $("linkBuild"), linkDrama: $("linkDrama"),
+    toast: $("toast")
+  };
+
+  function showToast(text) {
+    el.toast.textContent = text;
+    el.toast.classList.add("show");
+    window.setTimeout(function () { el.toast.classList.remove("show"); }, 2200);
+  }
+
+  function setStatus(kind, text) {
+    el.statusBox.className = "status" + (kind ? " " + kind : "");
+    el.statusText.textContent = text;
+  }
+
+  function isSafeUrl(url) {
+    // 只接受 http(s) 绝对地址或同源相对路径；占位符地址一律视为「尚未配置」，
+    // 避免把示例链接当成真实下载地址，伪造出「已就绪」的可点按钮。
+    var valid = /^https?:\/\//i.test(url) || /^\//.test(url);
+    var placeholder = /YOUR_GITHUB_USER|<OWNER>|<REPO>|你的域名|your-domain\.com/i.test(url);
+    return valid && !placeholder;
+  }
+
+  function formatSize(bytes) {
+    var n = Number(bytes);
+    if (!isFinite(n) || n <= 0) return "";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  /* ---------- 下载地址解析：严格按 1 → 2 → 3 → 4 依次降级 ---------- */
+
+  // 1) 同源 GET /download/version.json（自建服务端）
+  async function fromVersionJson() {
+    try {
+      const resp = await fetch("/download/version.json", { cache: "no-store" });
+      if (!resp.ok) {
+        reasons.push("同源 /download/version.json 返回 HTTP " + resp.status);
+        return null;
+      }
+      const data = await resp.json();
+      const url = data && typeof data.apk_url === "string" ? data.apk_url.trim() : "";
+      if (!data || data.available === false || !url || !isSafeUrl(url)) {
+        reasons.push("同源 /download/version.json 未声明可用的 apk_url");
+        return null;
+      }
+      return { url: url, meta: data, source: "自建服务端 version.json" };
+    } catch (err) {
+      reasons.push("同源 /download/version.json 不可达或不是 JSON（无后端时属正常）");
+      return null;
+    }
+  }
+
+  // 2) GitHub Releases 免登录直链（assets.browser_download_url）
+  async function fromGithubRelease() {
+    if (!CONFIG.repo || CONFIG.repo.indexOf(PLACEHOLDER_REPO_TOKEN) !== -1) {
+      reasons.push("CONFIG.repo 仍是占位符 " + PLACEHOLDER_REPO_TOKEN + "，跳过 GitHub 解析");
+      return null;
+    }
+    const api = "https://api.github.com/repos/" + CONFIG.repo + "/releases/latest";
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = controller ? window.setTimeout(function () { controller.abort(); }, 6000) : 0;
+    try {
+      const options = { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } };
+      if (controller) options.signal = controller.signal;
+      const resp = await fetch(api, options);
+      if (!resp.ok) {
+        reasons.push("GitHub Releases API 返回 HTTP " + resp.status + "（仓库私有 / 无 Release / 限流）");
+        return null;
+      }
+      const data = await resp.json();
+      const assets = data && Array.isArray(data.assets) ? data.assets : [];
+      let asset = null;
+      for (let i = 0; i < assets.length; i++) {
+        if (assets[i] && assets[i].name === "app-debug.apk") { asset = assets[i]; break; }
+      }
+      if (!asset) {
+        for (let j = 0; j < assets.length; j++) {
+          if (assets[j] && typeof assets[j].name === "string" &&
+              /\.apk$/i.test(assets[j].name)) { asset = assets[j]; break; }
+        }
+      }
+      const url = asset && typeof asset.browser_download_url === "string"
+        ? asset.browser_download_url.trim() : "";
+      if (!url || !isSafeUrl(url)) {
+        reasons.push("GitHub 最新 Release 中没有可用的 .apk 资源");
+        return null;
+      }
+      const tag = typeof data.tag_name === "string" ? data.tag_name.replace(/^v/i, "") : "";
+      const published = typeof data.published_at === "string" ? data.published_at.slice(0, 10) : "";
+      return {
+        url: url,
+        meta: {
+          version: tag || CONFIG.version,
+          updated_at: published || CONFIG.updatedAt,
+          size: asset.size ? formatSize(asset.size) : "",
+          sha256: ""
+        },
+        source: "GitHub Releases 免登录直链"
+      };
+    } catch (err) {
+      const why = err && err.name === "AbortError" ? "超时" : "网络不可用或被拦截";
+      reasons.push("GitHub Releases API " + why + "（api.github.com 在国内可能较慢）");
+      return null;
+    } finally {
+      if (timer) window.clearTimeout(timer);
+    }
+  }
+
+  // 3) CONFIG.apkUrl 手工兜底
+  function fromConfig() {
+    const url = (CONFIG.apkUrl || "").trim();
+    if (!url || !isSafeUrl(url)) {
+      reasons.push("CONFIG.apkUrl 为空（未配置手工直链）");
+      return null;
+    }
+    return {
+      url: url,
+      meta: {},
+      source: "页面 CONFIG.apkUrl"
+    };
+  }
+
+  function renderMeta(meta) {
+    const data = meta || {};
+    const version = data.version || CONFIG.version;
+    const updated = data.updated_at || data.updatedAt || CONFIG.updatedAt;
+    const size = data.size || CONFIG.sizeText;
+    const sha = data.sha256 || CONFIG.sha256;
+    el.heroVersion.textContent = version;
+    el.heroUpdated.textContent = updated;
+    el.metaVersion.textContent = version;
+    el.metaUpdated.textContent = updated;
+    el.metaSize.textContent = size || "暂未提供";
+    el.metaSha.textContent = sha || "暂未提供";
+    el.metaSha.className = sha ? "v mono" : "v";
+    return version;
+  }
+
+  function renderReady(result) {
+    apkUrl = result.url;
+    const version = renderMeta(result.meta);
+    el.downloadBtn.setAttribute("href", result.url);
+    el.downloadBtn.setAttribute("download", "autoscroll-v" + version + ".apk");
+    el.downloadBtn.classList.remove("disabled");
+    el.downloadBtn.setAttribute("aria-disabled", "false");
+    el.copyApkBtn.classList.remove("disabled");
+    el.copyApkBtn.setAttribute("aria-disabled", "false");
+    el.metaSource.textContent = result.source;
+    el.notReadyBox.hidden = true;
+    setStatus("ready", "安装包已就绪，可以下载");
+  }
+
+  function renderNotReady() {
+    apkUrl = "";
+    el.downloadBtn.removeAttribute("href");
+    el.downloadBtn.classList.add("disabled");
+    el.downloadBtn.setAttribute("aria-disabled", "true");
+    el.copyApkBtn.classList.add("disabled");
+    el.copyApkBtn.setAttribute("aria-disabled", "true");
+    el.metaSource.textContent = "无可用地址";
+    el.notReadyBox.hidden = false;
+    el.notReadyText.textContent = "安装包暂未上传。" + DOCS_HINT + "。请勿相信任何声称已就绪的按钮。";
+    el.reasonList.textContent = "";
+    reasons.forEach(function (reason) {
+      const li = document.createElement("li");
+      li.textContent = reason;
+      el.reasonList.appendChild(li);
+    });
+    setStatus("missing", "安装包暂未上传");
+  }
+
+  async function resolveDownload() {
+    const chain = [fromVersionJson, fromGithubRelease, fromConfig];
+    let result = null;
+    for (let i = 0; i < chain.length; i++) {
+      result = await chain[i]();
+      if (result) break;
+    }
+    if (result) renderReady(result);
+    else renderNotReady();
+  }
+
+  /* ---------- 复制（navigator.clipboard + execCommand 降级） ---------- */
+  async function copyText(text) {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (err) { /* 继续走降级 */ }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  /* ---------- 二维码：内联纯 JS 生成，失败自动降级为文字网址 ---------- */
+  function currentPageUrl() {
+    return window.location.href.split("#")[0];
+  }
+
+  function qrToSvg(modules, size) {
+    const quiet = 4;
+    const total = size + quiet * 2;
+    let path = "";
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (modules[y][x]) path += "M" + (x + quiet) + " " + (y + quiet) + "h1v1h-1z";
+      }
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total +
+      '" shape-rendering="crispEdges" role="img" aria-label="下载页网址二维码">' +
+      '<rect width="' + total + '" height="' + total + '" fill="#ffffff"/>' +
+      '<path d="' + path + '" fill="#000000"/></svg>';
+  }
+
+  function renderQr() {
+    const url = currentPageUrl();
+    el.pageUrlText.textContent = url;
+    try {
+      const qr = QRCodeLite.encode(url);
+      if (!qr) throw new Error("网址过长，超出内联编码器容量");
+      el.qrBox.innerHTML = qrToSvg(qr.modules, qr.size);
+      el.qrNote.textContent = "二维码内容为本页网址，白底黑块不随深浅色变化，便于扫码识别。";
+    } catch (err) {
+      // 诚实降级：绝不显示一张扫不出来的假二维码
+      el.qrBox.innerHTML = '<span class="muted" style="text-align:center;">二维码生成失败<br>请复制下方网址</span>';
+      el.qrNote.textContent = "当前环境未能生成二维码，请复制上方网址在手机浏览器打开；" +
+        "管理员可按 index.html 顶部 HTML 注释替换为预生成的二维码图片。";
+    }
+  }
+
+  /* ---------- 授权服务地址与健康状态（使用 CONFIG.apiBase） ---------- */
+  function apiEndpoint() {
+    const proto = window.location.protocol;
+    if (proto !== "http:" && proto !== "https:") return "https://你的域名/api";
+    try {
+      return new URL(CONFIG.apiBase, window.location.href).href;
+    } catch (err) {
+      return "https://你的域名/api";
+    }
+  }
+
+  async function checkApiHealth() {
+    const endpoint = apiEndpoint();
+    el.apiAddr.textContent = endpoint;
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+      el.apiHealth.textContent = "未检测（本地预览）";
+      return;
+    }
+    try {
+      const resp = await fetch(CONFIG.apiBase + "/health", { cache: "no-store" });
+      const data = await resp.json();
+      el.apiHealth.textContent = data && data.code === 0 ? "正常" : "返回异常";
+    } catch (err) {
+      el.apiHealth.textContent = "暂不可达（不影响下载）";
+    }
+  }
+
+  /* ---------- 页脚链接：由 CONFIG.repo 拼出 ---------- */
+  function repoLink(path) {
+    return "https://github.com/" + CONFIG.repo + "/blob/main/" + path;
+  }
+
+  function renderFooter() {
+    el.linkDist.setAttribute("href", repoLink("docs/DISTRIBUTION.md"));
+    el.linkBuild.setAttribute("href", repoLink("docs/BUILD_GUIDE.md"));
+    el.linkDrama.setAttribute("href", repoLink("docs/DRAMA_MODE.md"));
+    if (CONFIG.repo.indexOf(PLACEHOLDER_REPO_TOKEN) !== -1) el.adminNote.hidden = false;
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  el.downloadBtn.addEventListener("click", function (event) {
+    if (!apkUrl) {
+      event.preventDefault();
+      showToast("安装包暂未上传，" + DOCS_HINT);
+    }
+  });
+  el.copyApkBtn.addEventListener("click", async function () {
+    if (!apkUrl) { showToast("暂无下载地址可复制"); return; }
+    showToast(await copyText(apkUrl) ? "已复制下载网址" : "复制失败，请长按上方信息手动复制");
+  });
+  el.copyPageBtn.addEventListener("click", async function () {
+    showToast(await copyText(currentPageUrl()) ? "已复制网址" : "复制失败，请长按网址手动复制");
+  });
+
+  /* ---------- 启动：任何一步失败都不影响页面其余部分渲染 ---------- */
+  renderMeta({});
+  renderFooter();
+  renderQr();
+  resolveDownload();
+  checkApiHealth();
+})();
+</script>
+</body>
+</html>
